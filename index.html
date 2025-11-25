@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Time Calculator - 30 to 100 Years</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .voice-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .voice-icon {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        .voice-icon::after {
+            content: '🔊';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow-x: auto;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        th {
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9ff;
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        td:hover {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        td:active {
+            transform: scale(0.95);
+        }
+
+        td.speaking {
+            animation: speaking 0.5s ease;
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+        }
+
+        @keyframes speaking {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .age-cell {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1rem;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            margin-bottom: 5px;
+        }
+
+        td:hover .tooltip {
+            opacity: 1;
+        }
+
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s ease backwards;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .table-container {
+                padding: 10px;
+            }
+            
+            th, td {
+                padding: 8px 5px;
+                font-size: 0.75rem;
+            }
+            
+            .age-cell {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⏰ Age Time Calculator</h1>
+            <p class="subtitle">Click any cell to hear it spoken!</p>
+            <div class="voice-indicator">
+                <div class="voice-icon"></div>
+                <span>Voice Feature Active</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button onclick="speakAll()">🔊 Speak All Data</button>
+            <button onclick="stopSpeaking()">⏹️ Stop Speaking</button>
+            <button onclick="changeVoice()">🎤 Change Voice</button>
+        </div>
+
+        <div class="table-container">
+            <table id="ageTable">
+                <thead>
+                    <tr>
+                        <th>Age</th>
+                        <th>Years</th>
+                        <th>Months</th>
+                        <th>Weeks</th>
+                        <th>Days</th>
+                        <th>Hours</th>
+                        <th>Minutes</th>
+                        <th>Seconds</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Table rows will be generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card" style="animation-delay: 0.1s">
+                <h3>Total Years</h3>
+                <div class="stat-value">71</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.2s">
+                <h3>Total Days</h3>
+                <div class="stat-value">25,932</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.3s">
+                <h3>Total Hours</h3>
+                <div class="stat-value">622,368</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.4s">
+                <h3>Total Minutes</h3>
+                <div class="stat-value">37,342,080</div>
+            </div>
+            <div class="stat-card" style="animation-delay: 0.5s">
+                <h3>Total Seconds</h3>
+                <div class="stat-value">2,240,524,800</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Age data
+        const ageData = [
+            {age: 30, years: 1, months: 12, weeks: "52 1", days: 365, hours: 8760, minutes: 525600, seconds: 31536000},
+            {age: 31, years: 2, months: 24, weeks: "104 2", days: 730, hours: 17520, minutes: 1051200, seconds: 63072000},
+            {age: 32, years: 3, months: 36, weeks: "156 4", days: 1096, hours: 26304, minutes: 1578240, seconds: 94694400},
+            {age: 33, years: 4, months: 48, weeks: "208 5", days: 1461, hours: 35064, minutes: 2103840, seconds: 126230400},
+            {age: 34, years: 5, months: 60, weeks: "260 6", days: 1826, hours: 43824, minutes: 2629440, seconds: 157766400},
+            {age: 35, years: 6, months: 72, weeks: "313 0", days: 2191, hours: 52584, minutes: 3155040, seconds: 189302400},
+            {age: 36, years: 7, months: 84, weeks: "365 2", days: 2557, hours: 61368, minutes: 3682080, seconds: 220924800},
+            {age: 37, years: 8, months: 96, weeks: "417 3", days: 2922, hours: 70128, minutes: 4207680, seconds: 252460800},
+            {age: 38, years: 9, months: 108, weeks: "469 4", days: 3287, hours: 78888, minutes: 4733280, seconds: 283996800},
+            {age: 39, years: 10, months: 120, weeks: "521 5", days: 3652, hours: 87648, minutes: 5258880, seconds: 315532800},
+            {age: 40, years: 11, months: 132, weeks: "574 0", days: 4018, hours: 96432, minutes: 5785920, seconds: 347155200},
+            {age: 41, years: 12, months: 144, weeks: "626 1", days: 4383, hours: 105192, minutes: 6311520, seconds: 378691200},
+            {age: 42, years: 13, months: 156, weeks: "678 2", days: 4748, hours: 113952, minutes: 6837120, seconds: 410227200},
+            {age: 43, years: 14, months: 168, weeks: "730 3", days: 5113, hours: 122712, minutes: 7362720, seconds: 441763200},
+            {age: 44, years: 15, months: 180, weeks: "782 5", days: 5479, hours: 131496, minutes: 7889760, seconds: 473385600},
+            {age: 45, years: 16, months: 192, weeks: "834 6", days: 5844, hours: 140256, minutes: 8415360, seconds: 504921600},
+            {age: 46, years: 17, months: 204, weeks: "887 0", days: 6209, hours: 149016, minutes: 8940960, seconds: 536457600},
+            {age: 47, years: 18, months: 216, weeks: "939 1", days: 6574, hours: 157776, minutes: 9466560, seconds: 567993600},
+            {age: 48, years: 19, months: 228, weeks: "991 3", days: 6940, hours: 166560, minutes: 9993600, seconds: 599616000},
+            {age: 49, years: 20, months: 240, weeks: "1043 4", days: 7305, hours: 175320, minutes: 10519200, seconds: 631152000},
+            {age: 50, years: 21, months: 252, weeks: "1095 5", days: 7670, hours: 184080, minutes: 11044800, seconds: 662688000},
+            {age: 51, years: 22, months: 264, weeks: "1147 6", days: 8035, hours: 192840, minutes: 11570400, seconds: 694224000},
+            {age: 52, years: 23, months: 276, weeks: "1200 1", days: 8401, hours: 201624, minutes: 12097440, seconds: 725846400},
+            {age: 53, years: 24, months: 288, weeks: "1252 2", days: 8766, hours: 210384, minutes: 12623040, seconds: 757382400},
+            {age: 54, years: 25, months: 300, weeks: "1304 3", days: 9131, hours: 219144, minutes: 13148640, seconds: 788918400},
+            {age: 55, years: 26, months: 312, weeks: "1356 4", days: 9496, hours: 227904, minutes: 13674240, seconds: 820454400},
+            {age: 56, years: 27, months: 324, weeks: "1408 6", days: 9862, hours: 236688, minutes: 14201280, seconds: 852076800},
+            {age: 57, years: 28, months: 336, weeks: "1461 0", days: 10227, hours: 245448, minutes: 14726880, seconds: 883612800},
+            {age: 58, years: 29, months: 348, weeks: "1513 1", days: 10592, hours: 254208, minutes: 15252480, seconds: 915148800},
+            {age: 59, years: 30, months: 360, weeks: "1565 2", days: 10957, hours: 262968, minutes: 15778080, seconds: 946684800},
+            {age: 60, years: 31, months: 372, weeks: "1617 4", days: 11323, hours: 271752, minutes: 16305120, seconds: 978307200},
+            {age: 61, years: 32, months: 384, weeks: "1669 5", days: 11688, hours: 280512, minutes: 16830720, seconds: 1009843200},
+            {age: 62, years: 33, months: 396, weeks: "1721 6", days: 12053, hours: 289272, minutes: 17356320, seconds: 1041379200},
+            {age: 63, years: 34, months: 408, weeks: "1774 0", days: 12418, hours: 298032, minutes: 17881920, seconds: 1072915200},
+            {age: 64, years: 35, months: 420, weeks: "1826 2", days: 12784, hours: 306816, minutes: 18408960, seconds: 1104537600},
+            {age: 65, years: 36, months: 432, weeks: "1878 3", days: 13149, hours: 315576, minutes: 18934560, seconds: 1136073600},
+            {age: 66, years: 37, months: 444, weeks: "1930 4", days: 13514, hours: 324336, minutes: 19460160, seconds: 1167609600},
+            {age: 67, years: 38, months: 456, weeks: "1982 5", days: 13879, hours: 333096, minutes: 19985760, seconds: 1199145600},
+            {age: 68, years: 39, months: 468, weeks: "2035 0", days: 14245, hours: 341880, minutes: 20512800, seconds: 1230768000},
+            {age: 69, years: 40, months: 480, weeks: "2087 1", days: 14610, hours: 350640, minutes: 21038400, seconds: 1262304000},
+            {age: 70, years: 41, months: 492, weeks: "2139 2", days: 14975, hours: 359400, minutes: 21564000, seconds: 1293840000},
+            {age: 71, years: 42, months: 504, weeks: "2191 3", days: 15340, hours: 368160, minutes: 22089600, seconds: 1325376000},
+            {age: 72, years: 43, months: 516, weeks: "2243 5", days: 15706, hours: 376944, minutes: 22616640, seconds: 1356998400},
+            {age: 73, years: 44, months: 528, weeks: "2295 6", days: 16071, hours: 385704, minutes: 23142240, seconds: 1388534400},
+            {age: 74, years: 45, months: 540, weeks: "2348 0", days: 16436, hours: 394464, minutes: 23667840, seconds: 1420070400},
+            {age: 75, years: 46, months: 552, weeks: "2400 1", days: 16801, hours: 403224, minutes: 24193440, seconds: 1451606400},
+            {age: 76, years: 47, months: 564, weeks: "2452 3", days: 17167, hours: 412008, minutes: 24720480, seconds: 1483228800},
+            {age: 77, years: 48, months: 576, weeks: "2504 4", days: 17532, hours: 420768, minutes: 25246080, seconds: 1514764800},
+            {age: 78, years: 49, months: 588, weeks: "2556 5", days: 17897, hours: 429528, minutes: 25771680, seconds: 1546300800},
+            {age: 79, years: 50, months: 600, weeks: "2608 6", days: 18262, hours: 438288, minutes: 26297280, seconds: 1577836800},
+            {age: 80, years: 51, months: 612, weeks: "2661 1", days: 18628, hours: 447072, minutes: 26824320, seconds: 1609459200},
+            {age: 81, years: 52, months: 624, weeks: "2713 2", days: 18993, hours: 455832, minutes: 27349920, seconds: 1640995200},
+            {age: 82, years: 53, months: 636, weeks: "2765 3", days: 19358, hours: 464592, minutes: 27875520, seconds: 1672531200},
+            {age: 83, years: 54, months: 648, weeks: "2817 4", days: 19723, hours: 473352, minutes: 28401120, seconds: 1704067200},
+            {age: 84, years: 55, months: 660, weeks: "2869 6", days: 20089, hours: 482136, minutes: 28928160, seconds: 1735689600},
+            {age: 85, years: 56, months: 672, weeks: "2922 0", days: 20454, hours: 490896, minutes: 29453760, seconds: 1767225600},
+            {age: 86, years: 57, months: 684, weeks: "2974 1", days: 20819, hours: 499656, minutes: 29979360, seconds: 1798761600},
+            {age: 87, years: 58, months: 696, weeks: "3026 2", days: 21184, hours: 508416, minutes: 30504960, seconds: 1830297600},
+            {age: 88, years: 59, months: 708, weeks: "3078 4", days: 21550, hours: 517200, minutes: 31032000, seconds: 1861920000},
+            {age: 89, years: 60, months: 720, weeks: "3130 5", days: 21915, hours: 525960, minutes: 31557600, seconds: 1893456000},
+            {age: 90, years: 61, months: 732, weeks: "3182 6", days: 22280, hours: 534720, minutes: 32083200, seconds: 1924992000},
+            {age: 91, years: 62, months: 744, weeks: "3235 0", days: 22645, hours: 543480, minutes: 32608800, seconds: 1956528000},
+            {age: 92, years: 63, months: 756, weeks: "3287 2", days: 23011, hours: 552264, minutes: 33135840, seconds: 1988150400},
+            {age: 93, years: 64, months: 768, weeks: "3339 3", days: 23376, hours: 561024, minutes: 33661440, seconds: 2019686400},
+            {age: 94, years: 65, months: 780, weeks: "3391 4", days: 23741, hours: 569784, minutes: 34187040, seconds: 2051222400},
+            {age: 95, years: 66, months: 792, weeks: "3443 5", days: 24106, hours: 578544, minutes: 34712640, seconds: 2082758400},
+            {age: 96, years: 67, months: 804, weeks: "3496 0", days: 24472, hours: 587328, minutes: 35239680, seconds: 2114380800},
+            {age: 97, years: 68, months: 816, weeks: "3548 1", days: 24837, hours: 596088, minutes: 35765280, seconds: 2145916800},
+            {age: 98, years: 69, months: 828, weeks: "3600 2", days: 25202, hours: 604848, minutes: 36290880, seconds: 2177452800},
+            {age: 99, years: 70, months: 840, weeks: "3652 3", days: 25567, hours: 613608, minutes: 36816480, seconds: 2208988800},
+            {age: 100, years: 71, months: 852, weeks: "3704 4", days: 25932, hours: 622368, minutes: 37342080, seconds: 2240524800}
+        ];
+
+        // Initialize speech synthesis
+        let synth = window.speechSynthesis;
+        let currentVoiceIndex = 0;
+        let voices = [];
+
+        // Populate table
+        function populateTable() {
+            const tableBody = document.getElementById('tableBody');
+            
+            ageData.forEach((data, index) => {
+                const row = document.createElement('tr');
+                row.style.animationDelay = `${index * 0.02}s`;
+                row.style.animation = 'fadeInUp 0.5s ease backwards';
+                
+                row.innerHTML = `
+                    <td class="age-cell" onclick="speakText('Age ${data.age}')">
+                        ${data.age}
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.years} years')">
+                        ${data.years} years
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.months} months')">
+                        ${data.months} months
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.weeks} weeks')">
+                        ${data.weeks} weeks
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.days.toLocaleString()} days')">
+                        ${data.days.toLocaleString()}
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.hours.toLocaleString()} hours')">
+                        ${data.hours.toLocaleString()}
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.minutes.toLocaleString()} minutes')">
+                        ${data.minutes.toLocaleString()}
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                    <td onclick="speakText('${data.seconds.toLocaleString()} seconds')">
+                        ${data.seconds.toLocaleString()}
+                        <span class="tooltip">Click to speak</span>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Speak text function
+        function speakText(text) {
+            stopSpeaking();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = voices[currentVoiceIndex];
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            utterance.onstart = () => {
+                event.target.classList.add('speaking');
+            };
+            
+            utterance.onend = () => {
+                event.target.classList.remove('speaking');
+            };
+            
+            synth.speak(utterance);
+        }
+
+        // Speak all data
+        function speakAll() {
+            stopSpeaking();
+            
+            let text = "Age Time Calculator from 30 to 100 years. ";
+            text += "At age 100, you have lived for 71 years, ";
+            text += "852 months, ";
+            text += "3704 weeks and 4 days, ";
+            text += "25,932 days, ";
+            text += "622,368 hours, ";
+            text += "37,342,080 minutes, ";
+            text += "and 2,240,524,800 seconds.";
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = voices[currentVoiceIndex];
+            utterance.rate = 0.8;
+            synth.speak(utterance);
+        }
+
+        // Stop speaking
+        function stopSpeaking() {
+            synth.cancel();
+            document.querySelectorAll('.speaking').forEach(el => {
+                el.classList.remove('speaking');
+            });
+        }
+
+        // Change voice
+        function changeVoice() {
+            voices = synth.getVoices();
+            if (voices.length > 0) {
+                currentVoiceIndex = (currentVoiceIndex + 1) % voices.length;
+                const voiceName = voices[currentVoiceIndex].name;
+                speakText(`Voice changed to ${voiceName}`);
+            }
+        }
+
+        // Load voices
+        function loadVoices() {
+            voices = synth.getVoices();
+            if (voices.length === 0) {
+                setTimeout(loadVoices, 100);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            populateTable();
+            loadVoices();
+            
+            // Reload voices when they change
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 's' && e.ctrlKey) {
+                e.preventDefault();
+                speakAll();
+            } else if (e.key === 'Escape') {
+                stopSpeaking();
+            } else if (e.key === 'v' && e.ctrlKey) {
+                e.preventDefault();
+                changeVoice();
+            }
+        });
+    </script>
+</body>
+</html>
